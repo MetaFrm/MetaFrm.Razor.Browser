@@ -203,19 +203,26 @@ namespace MetaFrm.Razor.Browser.Shared
             {
                 var scale = await this.LocalStorage.GetItemAsStringAsync("Viewport.Scale");
 
-                if (Factory.Platform == DevicePlatform.Android)
+                try
                 {
-                    if (scale != null)
-                        await this.JSRuntime.InvokeVoidAsync("InitAndroidViewportScale", $"", $"{scale:0.#}");
-                    else
-                        await this.JSRuntime.InvokeVoidAsync("InitAndroidViewportScale", $"", $"{2.0M:0.#}");
+                    if (Factory.Platform == DevicePlatform.Android)
+                    {
+                        if (scale != null)
+                            await this.JSRuntime.InvokeVoidAsync("InitAndroidViewportScale", $"", $"{scale:0.#}");
+                        else
+                            await this.JSRuntime.InvokeVoidAsync("InitAndroidViewportScale", $"", $"{2.0M:0.#}");
+                    }
+                    else if (Factory.Platform == DevicePlatform.iOS)
+                    {
+                        if (scale != null)
+                            await this.JSRuntime.InvokeVoidAsync("SetViewportScale", $"", $"{scale:0.#}");
+                        else
+                            await this.JSRuntime.InvokeVoidAsync("SetViewportScale", $"", $"{1.0M:0.#}");
+                    }
                 }
-                else if (Factory.Platform == DevicePlatform.iOS)
+                catch (Exception ex)
                 {
-                    if (scale != null)
-                        await this.JSRuntime.InvokeVoidAsync("SetViewportScale", $"", $"{scale:0.#}");
-                    else
-                        await this.JSRuntime.InvokeVoidAsync("SetViewportScale", $"", $"{1.0M:0.#}");
+                    Factory.Logger.Error(ex, "Error while MetaFrm.Razor.Browser.Shared.InitScale() {0}", scale);
                 }
             }
         }
@@ -241,13 +248,20 @@ namespace MetaFrm.Razor.Browser.Shared
                 {
                     object? tmp = Client.GetAttribute("Modal.DataBsTarget");
 
-                    if (tmp != null && tmp is string value && value.Length > 0)
+                    try
                     {
-                        ValueTask? _ = this.JSRuntime?.InvokeVoidAsync("ModalClose", tmp);
+                        if (tmp != null && tmp is string value && value.Length > 0)
+                        {
+                            ValueTask? _ = this.JSRuntime?.InvokeVoidAsync("ModalClose", tmp);
+                        }
+                        else
+                        {
+                            ValueTask? _ = this.JSRuntime?.InvokeVoidAsync("ModalClose", "Modal001");
+                        }
                     }
-                    else
+                    catch (Exception ex)
                     {
-                        ValueTask? _ = this.JSRuntime?.InvokeVoidAsync("ModalClose", "Modal001");
+                        Factory.Logger.Error(ex, "Error while MetaFrm.Razor.Browser.Shared.Navigation_LocationChanged() {0}", tmp);
                     }
 
                     pairs.Add(-1);
@@ -560,8 +574,15 @@ namespace MetaFrm.Razor.Browser.Shared
 
         private async void OnLayoutMenuExpandeClick()
         {
-            if (this.JSRuntime != null)
-                await this.JSRuntime.InvokeVoidAsync("LayoutMenuExpande");
+            try
+            {
+                if (this.JSRuntime != null)
+                    await this.JSRuntime.InvokeVoidAsync("LayoutMenuExpande");
+            }
+            catch (Exception ex)
+            {
+                Factory.Logger.Error(ex, "Error while MetaFrm.Razor.Browser.Shared.OnLayoutMenuExpandeClick()");
+            }
         }
 
 
